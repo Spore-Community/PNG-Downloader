@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Net;
+using System.Net.Http;
 using System.Xml.Linq;
 
 namespace SporeDownloader
@@ -7,13 +8,24 @@ namespace SporeDownloader
     public class SporeServer
     {
         private string endpoint = "http://www.spore.com";
+        private static readonly HttpClient httpClient = new();
+
+        /// <summary>
+        /// Sanitize the requested XML strings (e.g. remove illegal null characters) before parsing them
+        /// </summary>
+        private XDocument loadCleanXml(string url)
+        {
+            string rawXml = httpClient.GetStringAsync(url).GetAwaiter().GetResult();
+            string cleanXml = rawXml.Replace("\0", string.Empty);
+            return XDocument.Parse(cleanXml);
+        }
 
         /// <summary>
         /// Get daily stats about Spore.com
         /// </summary>
         public XDocument getStats()
         {
-            return XDocument.Load($"{endpoint}/rest/stats");
+            return loadCleanXml($"{endpoint}/rest/stats");
         }
 
         /// <summary>
@@ -21,7 +33,7 @@ namespace SporeDownloader
         /// </summary>
         public XDocument getCreatureStats(long assetId)
         {
-            return XDocument.Load($"{endpoint}/rest/creature/{assetId}");
+            return loadCleanXml($"{endpoint}/rest/creature/{assetId}");
         }
 
         /// <summary>
@@ -29,7 +41,7 @@ namespace SporeDownloader
         /// </summary>
         public XDocument getProfileInfo(string username)
         {
-            return XDocument.Load($"{endpoint}/rest/user/{username}");
+            return loadCleanXml($"{endpoint}/rest/user/{username}");
         }
 
         /// <summary>
@@ -37,7 +49,7 @@ namespace SporeDownloader
         /// </summary>
         public XDocument getAssetsForUser(string username, int startIndex, int length)
         {
-            return XDocument.Load($"{endpoint}/rest/assets/user/{username}/{startIndex}/{length}");
+            return loadCleanXml($"{endpoint}/rest/assets/user/{username}/{startIndex}/{length}");
         }
 
         /// <summary>
@@ -45,7 +57,7 @@ namespace SporeDownloader
         /// </summary>
         public XDocument getAssetsForSporecast(long sporecastId, int startIndex, int length)
         {
-            return XDocument.Load($"{endpoint}/rest/assets/sporecast/{sporecastId}/{startIndex}/{length}");
+            return loadCleanXml($"{endpoint}/rest/assets/sporecast/{sporecastId}/{startIndex}/{length}");
         }
 
         /// <summary>
@@ -53,7 +65,7 @@ namespace SporeDownloader
         /// </summary>
         public XDocument getAchievementsForUser(string username, int startIndex, int length)
         {
-            return XDocument.Load($"{endpoint}/rest/achievements/{username}/{startIndex}/{length}");
+            return loadCleanXml($"{endpoint}/rest/achievements/{username}/{startIndex}/{length}");
         }
 
         /// <summary>
@@ -61,7 +73,7 @@ namespace SporeDownloader
         /// </summary>
         public XDocument getAssetInfo(long assetId)
         {
-            return XDocument.Load($"{endpoint}/rest/asset/{assetId}");
+            return loadCleanXml($"{endpoint}/rest/asset/{assetId}");
         }
 
         /// <summary>
@@ -69,7 +81,7 @@ namespace SporeDownloader
         /// </summary>
         public XDocument getCommentsForAsset(long assetId, int startIndex, int length)
         {
-            return XDocument.Load($"{endpoint}/rest/comments/{assetId}/{startIndex}/{length}");
+            return loadCleanXml($"{endpoint}/rest/comments/{assetId}/{startIndex}/{length}");
         }
 
         /// <summary>
@@ -77,7 +89,7 @@ namespace SporeDownloader
         /// </summary>
         public XDocument getBuddiesForUser(string username, int startIndex, int length)
         {
-            return XDocument.Load($"{endpoint}/rest/users/buddies/{username}/{startIndex}/{length}");
+            return loadCleanXml($"{endpoint}/rest/users/buddies/{username}/{startIndex}/{length}");
         }
 
         /// <summary>
@@ -85,7 +97,7 @@ namespace SporeDownloader
         /// </summary>
         public XDocument getSubscribersForUser(string username, int startIndex, int length)
         {
-            return XDocument.Load($"{endpoint}/rest/users/subscribers/{username}/{startIndex}/{length}");
+            return loadCleanXml($"{endpoint}/rest/users/subscribers/{username}/{startIndex}/{length}");
         }
 
         /// <summary>
@@ -95,7 +107,7 @@ namespace SporeDownloader
         /// </summary>
         public XDocument search(string viewType, int startIndex, int length)
         {
-            return XDocument.Load($"{endpoint}/rest/assets/search/{viewType}/{startIndex}/{length}");
+            return loadCleanXml($"{endpoint}/rest/assets/search/{viewType}/{startIndex}/{length}");
         }
 
         /// <summary>
@@ -107,7 +119,7 @@ namespace SporeDownloader
         /// </summary>
         public XDocument search(string viewType, int startIndex, int length, string assetType)
         {
-            return XDocument.Load($"{endpoint}/rest/assets/search/{viewType}/{startIndex}/{length}/{assetType}");
+            return loadCleanXml($"{endpoint}/rest/assets/search/{viewType}/{startIndex}/{length}/{assetType}");
         }
 
 
@@ -122,7 +134,7 @@ namespace SporeDownloader
             string subId2 = id.Substring(3, 3);
             string subId3 = id.Substring(6, 3);
 
-            return XDocument.Load($"{endpoint}/static/model/{subId1}/{subId2}/{subId3}/{id}.xml");
+            return loadCleanXml($"{endpoint}/static/model/{subId1}/{subId2}/{subId3}/{id}.xml");
         }
 
         /// <summary>
@@ -168,7 +180,7 @@ namespace SporeDownloader
         /// </summary>
         public XDocument getAssetsForUserFeed(string username)
         {
-            return XDocument.Load($"{endpoint}/atom/assets/user/{username}");
+            return loadCleanXml($"{endpoint}/atom/assets/user/{username}");
         }
 
         /// <summary>
@@ -176,7 +188,7 @@ namespace SporeDownloader
         /// </summary>
         public XDocument getEventsForUserFeed(string username)
         {
-            return XDocument.Load($"{endpoint}/atom/events/user/{username}");
+            return loadCleanXml($"{endpoint}/atom/events/user/{username}");
         }
 
         /// <summary>
@@ -184,7 +196,7 @@ namespace SporeDownloader
         /// </summary>
         public XDocument getEventsForAssetFeed(long assetId)
         {
-            return XDocument.Load($"{endpoint}/atom/events/asset/{assetId}");
+            return loadCleanXml($"{endpoint}/atom/events/asset/{assetId}");
         }
 
         /// <summary>
@@ -192,7 +204,7 @@ namespace SporeDownloader
         /// </summary>
         public XDocument getSporecastFeed(long sporecastId)
         {
-            return XDocument.Load($"{endpoint}/atom/sporecast/{sporecastId}");
+            return loadCleanXml($"{endpoint}/atom/sporecast/{sporecastId}");
         }
 
         /// <summary>
@@ -201,7 +213,7 @@ namespace SporeDownloader
         /// </summary>
         public XDocument searchFeed(string viewType, int startIndex, int length)
         {
-            return XDocument.Load($"{endpoint}/atom/assets/view/{viewType}/{startIndex}/{length}");
+            return loadCleanXml($"{endpoint}/atom/assets/view/{viewType}/{startIndex}/{length}");
         }
 
     }
